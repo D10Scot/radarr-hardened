@@ -1,8 +1,68 @@
 # radarr-hardened
 
-Hardened, source-built container image of [Radarr/Radarr](https://github.com/Radarr/Radarr),
-built by the central pipeline in [D10Scot/hardened-images](https://github.com/D10Scot/hardened-images).
+- **Mode:** S (source build)
+- **SLSA claim:** Designed for L3, not observed: no image has been published and verified yet.
+- **Image:** `ghcr.io/d10scot/radarr`
 
-Work in progress: the full README arrives with the first pull request.
+Hardened, rebuilt-from-source packaging of [Radarr/Radarr](https://github.com/Radarr/Radarr), built by the
+central pipeline in [D10Scot/hardened-images](https://github.com/D10Scot/hardened-images).
+Runs as `99:100` on a read-only root filesystem with all capabilities dropped, on a DHI ASP.NET Core runtime with
+no shell and no package manager. Radarr is built framework-dependent from the pinned upstream commit
+(upstream signs nothing, so the commit is the integrity root), with a committed NuGet lockfile and upstream's `yarn.lock`.
 
-Licence: this repository is GPL-3.0 ([LICENSE](LICENSE)), matching upstream Radarr (GPL-3.0).
+## Run
+
+```bash
+docker run -d --name radarr \
+  --read-only \
+  -v radarr-data:/config \
+  -v radarr-data:/movies \
+  -v radarr-data:/downloads \
+  --tmpfs /tmp:size=256m,mode=1777 \
+  --cap-drop ALL \
+  --security-opt no-new-privileges=true \
+  --user 99:100 \
+  -p 127.0.0.1:7878:7878 \
+  ghcr.io/d10scot/radarr:latest
+```
+
+`/movies` and `/downloads` only pre-create ownership for a fresh volume: mount your library and download paths wherever your
+existing Radarr configuration expects them. Set `TZ` as usual. Verify before running: [docs/VERIFY.md](docs/VERIFY.md).
+
+## How patches arrive
+
+Renovate (shared preset `renovate/image.json`) opens pull requests for base digests, the upstream
+version and GitHub Actions after a 7-day minimum release age. Base digest bumps automerge once the required
+checks are green, and so do upstream patch bumps once `locks/` is regenerated: **for this image an upstream bump
+needs `scripts/gen-lock.sh` first** (upstream has no NuGet lockfile; see [docs/known-defects.md](docs/known-defects.md) KD-004).
+Minor, major and Action bumps wait for review. Because the runtime is the shared DHI ASP.NET Core base, .NET runtime
+fixes arrive as base digest bumps. A weekly rebuild and rescan covers the gaps between bumps.
+
+## Differences from the upstream image
+
+- No shell, `curl` or `jq` in the image. **Custom Script connections that use a shebang interpreter cannot run.**
+- The in-app updater is disabled (`UpdateMethod=docker`); update by pulling a new image.
+- Runs as `99:100` (Unraid `nobody:users`), read-only root filesystem, no capabilities. `/tmp` must be a tmpfs.
+- No `HEALTHCHECK`: the app has no probe mode ([known defects](docs/known-defects.md) KD-001). Probe `GET /ping` on 7878.
+- Framework-dependent .NET build (upstream's release tarball is self-contained).
+- Three prebuilt native binaries (`ffprobe`, `libMono.Unix.so`, `libe_sqlite3.so`) come from NuGet and are outside our build
+  boundary ([known defects](docs/known-defects.md) UD-004).
+
+## Licence and source
+
+The packaging in this repository is GPL-3.0 ([LICENSE](LICENSE)), matching upstream.
+Upstream [Radarr/Radarr](https://github.com/Radarr/Radarr) is GPL-3.0 (Copyright Team Radarr). This image is a binary
+distribution of it, so the GPL-3.0 obligations apply:
+
+- **Corresponding Source.** The exact upstream source of the Radarr code in a given image is the Radarr git tag in the OCI
+  label `org.opencontainers.image.version` at the commit in the label `org.opencontainers.image.revision`
+  (`https://github.com/Radarr/Radarr/commit/<revision>`). The scripts, Dockerfile and lockfiles used to build the image are this
+  repository at the image's tag `<version>-<shortsha>`. This repository and upstream's are public, so the source is offered
+  from the same place as the binary (GPL-3.0 section 6(d)).
+- **Licence text and notices.** The GPL-3.0 text ships at `/usr/share/doc/radarr/LICENSE`. Bundled NuGet packages' licence
+  and `.nuspec` files are under `/usr/share/doc/radarr/third-party/`, and bundled npm packages' licence files and
+  `yarn.lock` under `/usr/share/doc/radarr/third-party-frontend/`.
+- **ffprobe (LGPL-3.0-or-later)** and its statically linked dav1d (BSD-2-Clause): licence texts and a written source offer are in
+  `/usr/share/doc/radarr/notices/` ([notices/ffprobe.md](notices/ffprobe.md)). `ffprobe` is a separate executable that you may replace.
+- The ImageSharp library is under the Six Labors Split License, which grants Apache-2.0 terms when used in open source
+  software such as this.
