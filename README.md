@@ -15,9 +15,9 @@ no shell and no package manager. Radarr is built framework-dependent from the pi
 ```bash
 docker run -d --name radarr \
   --read-only \
-  -v radarr-data:/config \
-  -v radarr-data:/movies \
-  -v radarr-data:/downloads \
+  -v radarr-config:/config \
+  -v /path/to/movies:/movies \
+  -v /path/to/downloads:/downloads \
   --tmpfs /tmp:size=256m,mode=1777 \
   --cap-drop ALL \
   --security-opt no-new-privileges=true \
@@ -26,7 +26,29 @@ docker run -d --name radarr \
   ghcr.io/d10scot/radarr:latest
 ```
 
-`/movies` and `/downloads` only pre-create ownership for a fresh volume: mount your library and download paths wherever your
+Compose equivalent:
+
+```yaml
+services:
+  radarr:
+    image: ghcr.io/d10scot/radarr:latest   # pin by digest
+    read_only: true
+    user: "99:100"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges=true"]
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    volumes:
+      - radarr-config:/config
+      - /path/to/movies:/movies
+      - /path/to/downloads:/downloads
+    ports: ["127.0.0.1:7878:7878"]
+volumes:
+  radarr-config:
+```
+
+Keep `/config` on its own volume: it holds the sqlite databases and backups, so it must not share a directory with the library
+or the download path. `/movies` and `/downloads` only pre-create ownership for a fresh volume: mount your library and download paths wherever your
 existing Radarr configuration expects them. Set `TZ` as usual. Verify before running: [docs/VERIFY.md](docs/VERIFY.md).
 
 ## How patches arrive
