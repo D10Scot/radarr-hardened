@@ -1,1 +1,21 @@
-ignore: []
+ignore:
+  - vulnerability: CVE-2026-106110
+    package:
+      name: SixLabors.ImageSharp
+      version: 3.1.12
+    reason: "See .trivyignore.yaml entry CVE-2026-106110 (expires 2027-01-29): TIFF/histogram paths unreachable in Radarr's ImageResizer; ImageSharp 3.2.0 needs a Six Labors license at build."
+  - vulnerability: CVE-2026-106113
+    package:
+      name: SixLabors.ImageSharp
+      version: 3.1.12
+    reason: "See .trivyignore.yaml entry CVE-2026-106113 (expires 2027-01-29): TIFF/histogram paths unreachable in Radarr's ImageResizer; ImageSharp 3.2.0 needs a Six Labors license at build."
+  - vulnerability: CVE-2026-106115
+    package:
+      name: SixLabors.ImageSharp
+      version: 3.1.12
+    reason: "See .trivyignore.yaml entry CVE-2026-106115 (expires 2027-01-29): TIFF/histogram paths unreachable in Radarr's ImageResizer; ImageSharp 3.2.0 needs a Six Labors license at build."
+  - vulnerability: CVE-2026-106118
+    package:
+      name: SixLabors.ImageSharp
+      version: 3.1.12
+    reason: "See .trivyignore.yaml entry CVE-2026-106118 (expires 2027-01-29): TIFF/histogram paths unreachable in Radarr's ImageResizer; ImageSharp 3.2.0 needs a Six Labors license at build."
