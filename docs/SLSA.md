@@ -1,6 +1,6 @@
 # SLSA statement
 
-- **Mode:** S (source build). Upstream Radarr is public GPL-3.0 source whose toolchain DHI ships exactly (SDK 10.0.404 equals
+- **Mode:** S (source build). Upstream Radarr is public GPL-3.0 source whose toolchain DHI ships exactly (SDK 10.0.405 equals
   upstream's `global.json`; Node 24 is the version upstream CI uses). DHI has no radarr image (Mode W impossible). Mode R
   would repackage unsigned tarballs that embed a self-contained .NET runtime DHI cannot patch, which is strictly weaker.
 - **SLSA claim:** Designed for L3, not observed: no image has been published and verified yet.

@@ -28,7 +28,7 @@ egress:
   build:
     - {host: github.com, reason: "git clone of the upstream tag and the master-ancestry fetch (commit verified against APP_COMMIT)"}
     - {host: api.nuget.org, reason: "dotnet restore --locked-mode (package content hashes verified against locks/)"}
-    - {host: globalcdn.nuget.org, reason: "NuGet package downloads (unverified host list: sampled only in audit mode)"}
+    - {host: globalcdn.nuget.org, reason: "NuGet package downloads (observed under block, run 50927467640)"}
     - {host: registry.yarnpkg.com, reason: "yarn install --frozen-lockfile (yarn.lock integrity hashes verified)"}
 build_bases: []
 exceptions: []

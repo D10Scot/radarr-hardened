@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # renovate: datasource=github-tags depName=Radarr/Radarr versioning=loose
-ARG APP_VERSION=v7.0.3.10918
-ARG APP_COMMIT=af772b051ac27a0615c7f8b7f78622b6dc183be0
+ARG APP_VERSION=v7.1.2.11103
+ARG APP_COMMIT=20851c9cdf742c91a2d2d44a025ff0bf5d86273b
 
 # Stage 1: fetch the pinned upstream source. Fails unless the tag still resolves to APP_COMMIT and the commit is on
 # upstream master (not develop-only). Upstream signs neither tags nor commits, so the pinned commit is the integrity root.
@@ -26,7 +26,7 @@ RUN yarn install --frozen-lockfile --ignore-scripts --network-timeout 120000 \
 # Stage 3: the .NET app, framework-dependent for the native arch (no self-contained runtime: .NET runtime patches then
 # arrive through the DHI aspnetcore base digest). Upstream has no NuGet lockfile, so locks/<rid>/ holds ours
 # (scripts/gen-lock.sh), restored with --locked-mode (each package's content hash is verified).
-FROM dhi.io/dotnet:10.0.404-sdk-debian13@sha256:fec03c2ba2c540a9e29f91c77ac3acf9cbe5cf8b3f14f4ab55193af92a159c7f AS build
+FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:4a734644e31c0578132757a39745e93f9df036e2715db8e26dfa0382e6786e71 AS build
 ARG TARGETARCH
 ARG APP_VERSION
 ENV DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_CLI_HOME=/tmp/dotnet NUGET_PACKAGES=/nuget
@@ -41,7 +41,7 @@ RUN case "${TARGETARCH}" in amd64) rid=linux-x64;; arm64) rid=linux-arm64;; *) e
  && props="-p:EnableAnalyzers=false -p:AssemblyVersion=${APP_VERSION#v} -p:AssemblyConfiguration=master" \
  && for p in src/NzbDrone.Console/Radarr.Console.csproj src/NzbDrone.Mono/Radarr.Mono.csproj; do \
       dotnet restore "${p}" -r "${rid}" --locked-mode ${props} \
-        || { echo "NuGet restore failed: packages.lock.json is out of date with the pinned source, run scripts/gen-lock.sh" >&2; exit 1; }; \
+        || { echo "NuGet restore failed, see the NU error above: NU1004 or NU1403 means locks/ is stale (run scripts/gen-lock.sh), NU19xx is a NuGet audit finding" >&2; exit 1; }; \
       dotnet publish "${p}" --no-restore -c Release -f net10.0 -r "${rid}" --self-contained false ${props} -o /out/app/radarr/bin; \
     done \
  && rm -f /out/app/radarr/bin/*.xml \
