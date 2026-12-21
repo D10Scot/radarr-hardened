@@ -2,9 +2,7 @@
 # Regenerate locks/ (NuGet packages.lock.json for the published projects) for the APP_VERSION/APP_COMMIT pinned in the
 # Dockerfile. Upstream Radarr commits no NuGet lockfile; without ours `dotnet restore --locked-mode` cannot verify package
 # content hashes. Run this on every upstream version bump (a Renovate bump PR fails the locked restore until you do) and
-# commit the result. Needs docker logged in to dhi.io; run it with a throwaway DOCKER_CONFIG, e.g.
-#   export DOCKER_CONFIG=$(mktemp -d); security find-generic-password -s dhi-ci-token -w | docker login dhi.io -u d10scot --password-stdin
-#   scripts/gen-lock.sh
+# commit the result. Needs docker logged in to dhi.io.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 version=$(sed -n 's/^ARG APP_VERSION=//p' Dockerfile)

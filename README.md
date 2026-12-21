@@ -53,12 +53,12 @@ existing Radarr configuration expects them. Set `TZ` as usual. Verify before run
 
 ## How patches arrive
 
-Renovate (shared preset `renovate/image.json`) opens pull requests for base digests, the upstream
-version and GitHub Actions after a 7-day minimum release age. Base digest bumps automerge once the required
-checks are green, and so do upstream patch bumps once `locks/` is regenerated: **for this image an upstream bump
-needs `scripts/gen-lock.sh` first** (upstream has no NuGet lockfile; see [docs/known-defects.md](docs/known-defects.md) KD-004).
-Minor, major and Action bumps wait for review. Because the runtime is the shared DHI ASP.NET Core base, .NET runtime
-fixes arrive as base digest bumps. A weekly rebuild and rescan covers the gaps between bumps.
+**Automatic patching is not active yet.** The central Renovate run is in dry run, so it opens no pull requests here
+([known defects](docs/known-defects.md) KD-003). Once it is live, the shared preset opens pull requests for base
+digests, the upstream version and GitHub Actions. Base digest bumps automerge once the required checks are green.
+**An upstream version bump needs `scripts/gen-lock.sh` first** (upstream has no NuGet lockfile; KD-004). Minor, major
+and Action bumps wait for review. .NET runtime fixes arrive as DHI ASP.NET Core base digest bumps. Once an image is
+published from `main`, it is rebuilt and rescanned weekly.
 
 ## Differences from the upstream image
 
@@ -86,5 +86,5 @@ distribution of it, so the GPL-3.0 obligations apply:
   `yarn.lock` under `/usr/share/doc/radarr/third-party-frontend/`.
 - **ffprobe (LGPL-3.0-or-later)** and its statically linked dav1d (BSD-2-Clause): licence texts and a written source offer are in
   `/usr/share/doc/radarr/notices/` ([notices/ffprobe.md](notices/ffprobe.md)). `ffprobe` is a separate executable that you may replace.
-- The ImageSharp library is under the Six Labors Split License, which grants Apache-2.0 terms when used in open source
-  software such as this.
+- ImageSharp is under the Six Labors Split License, which grants Apache-2.0 terms to anyone consuming it "for use in
+  software licensed under an Open Source or Source Available license" (text of the licence in the package).
