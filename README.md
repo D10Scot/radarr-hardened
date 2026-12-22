@@ -22,6 +22,7 @@ docker run -d --name radarr \
   --cap-drop ALL \
   --security-opt no-new-privileges=true \
   --user 99:100 \
+  --memory 1g \
   -p 127.0.0.1:7878:7878 \
   ghcr.io/d10scot/radarr:latest
 ```
@@ -34,6 +35,7 @@ services:
     image: ghcr.io/d10scot/radarr:latest   # pin by digest
     read_only: true
     user: "99:100"
+    mem_limit: 1g
     cap_drop: [ALL]
     security_opt: ["no-new-privileges=true"]
     tmpfs:
@@ -46,6 +48,18 @@ services:
 volumes:
   radarr-config:
 ```
+
+**Set up a login before you expose the port.** A new install has no login, and `GET /initialize.json` returns the API
+key to anyone who can reach port 7878. That key gives full control of Radarr. Keep the `127.0.0.1` binding shown above
+until you have set up authentication (Settings, General, Security).
+
+**Memory limit.** The examples set a 1 GiB limit because the bundled ImageSharp version can allocate a size declared
+inside a crafted animated WebP poster ([known defects](docs/known-defects.md) UD-002). The limit bounds what that can
+take from the host; it does not fix the flaw. Raise it if normal use needs more.
+
+**Telemetry is on by default.** Upstream Radarr sends usage and error information, with errors going to
+`sentry.servarr.com`. To turn it off, set the environment variable `RADARR__LOG__ANALYTICSENABLED=false`
+([known defects](docs/known-defects.md) UD-006).
 
 Keep `/config` on its own volume: it holds the sqlite databases and backups, so it must not share a directory with the library
 or the download path. `/movies` and `/downloads` only pre-create ownership for a fresh volume: mount your library and download paths wherever your
