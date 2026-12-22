@@ -1,1 +1,34 @@
-vulnerabilities: []
+# Exceptions for SixLabors.ImageSharp 3.1.12 (docs/known-defects.md UD-002). Each advisory is listed under its CVE and GHSA id.
+vulnerabilities:
+  - id: CVE-2026-106110
+    purls: ["pkg:nuget/SixLabors.ImageSharp"]
+    statement: "Not reachable: the flaw is in the TIFF CCITT T4 encoder. Radarr registers only the JPEG, PNG and WebP formats and saves covers only as .jpg or .png, so no TIFF encoder is available. Upstream Radarr is still on 3.1.12 (fixed in 3.2.0). Approved by the repository owner 2026-12-22."
+    expired_at: 2027-03-22
+  - id: GHSA-j9gm-c75j-xc9q
+    purls: ["pkg:nuget/SixLabors.ImageSharp"]
+    statement: "Not reachable: the flaw is in the TIFF CCITT T4 encoder. Radarr registers only the JPEG, PNG and WebP formats and saves covers only as .jpg or .png, so no TIFF encoder is available. Upstream Radarr is still on 3.1.12 (fixed in 3.2.0). Approved by the repository owner 2026-12-22."
+    expired_at: 2027-03-22
+  - id: CVE-2026-106113
+    purls: ["pkg:nuget/SixLabors.ImageSharp"]
+    statement: "Not reachable: the flaw is in HistogramEqualization on a decoded floating-point TIFF. Radarr calls only Resize, and registers no TIFF decoder. Upstream Radarr is still on 3.1.12 (fixed in 3.2.0). Approved by the repository owner 2026-12-22."
+    expired_at: 2027-03-22
+  - id: GHSA-j3p4-wp97-rph4
+    purls: ["pkg:nuget/SixLabors.ImageSharp"]
+    statement: "Not reachable: the flaw is in HistogramEqualization on a decoded floating-point TIFF. Radarr calls only Resize, and registers no TIFF decoder. Upstream Radarr is still on 3.1.12 (fixed in 3.2.0). Approved by the repository owner 2026-12-22."
+    expired_at: 2027-03-22
+  - id: CVE-2026-106115
+    purls: ["pkg:nuget/SixLabors.ImageSharp"]
+    statement: "Not reachable: the flaw is in the TIFF CCITT T6 encoder. Radarr registers only the JPEG, PNG and WebP formats and saves covers only as .jpg or .png, so no TIFF encoder is available. Upstream Radarr is still on 3.1.12 (fixed in 3.2.0). Approved by the repository owner 2026-12-22."
+    expired_at: 2027-03-22
+  - id: GHSA-jjfr-hcj7-qf5w
+    purls: ["pkg:nuget/SixLabors.ImageSharp"]
+    statement: "Not reachable: the flaw is in the TIFF CCITT T6 encoder. Radarr registers only the JPEG, PNG and WebP formats and saves covers only as .jpg or .png, so no TIFF encoder is available. Upstream Radarr is still on 3.1.12 (fixed in 3.2.0). Approved by the repository owner 2026-12-22."
+    expired_at: 2027-03-22
+  - id: CVE-2026-106118
+    purls: ["pkg:nuget/SixLabors.ImageSharp"]
+    statement: "Not reachable: the flaw is in decoding tiled fax-compressed TIFF. Radarr's only image load uses a configuration with the JPEG, PNG and WebP formats, so no TIFF decoder is available. Upstream Radarr is still on 3.1.12 (fixed in 3.2.0). Approved by the repository owner 2026-12-22."
+    expired_at: 2027-03-22
+  - id: GHSA-v76p-62qx-wwq2
+    purls: ["pkg:nuget/SixLabors.ImageSharp"]
+    statement: "Not reachable: the flaw is in decoding tiled fax-compressed TIFF. Radarr's only image load uses a configuration with the JPEG, PNG and WebP formats, so no TIFF decoder is available. Upstream Radarr is still on 3.1.12 (fixed in 3.2.0). Approved by the repository owner 2026-12-22."
+    expired_at: 2027-03-22

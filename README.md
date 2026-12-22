@@ -53,8 +53,8 @@ existing Radarr configuration expects them. Set `TZ` as usual. Verify before run
 
 ## How patches arrive
 
-**Automatic patching is not active yet.** The central Renovate run is in dry run, so it opens no pull requests here
-([known defects](docs/known-defects.md) KD-003). Once it is live, the shared preset opens pull requests for base
+**Automatic patching is not active yet.** The central Renovate run opens pull requests only for repositories whose
+default branch has been onboarded ([known defects](docs/known-defects.md) KD-003). Once it does, the shared preset opens pull requests for base
 digests, the upstream version and GitHub Actions. Base digest bumps automerge once the required checks are green.
 **An upstream version bump needs `scripts/gen-lock.sh` first** (upstream has no NuGet lockfile; KD-004). Minor, major
 and Action bumps wait for review. .NET runtime fixes arrive as DHI ASP.NET Core base digest bumps. Once an image is
