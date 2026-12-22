@@ -84,7 +84,8 @@ distribution of it, so the GPL-3.0 obligations apply:
 - **Licence text and notices.** The GPL-3.0 text ships at `/usr/share/doc/radarr/LICENSE`. Bundled NuGet packages' licence
   and `.nuspec` files are under `/usr/share/doc/radarr/third-party/`, and bundled npm packages' licence files and
   `yarn.lock` under `/usr/share/doc/radarr/third-party-frontend/`.
-- **ffprobe (LGPL-3.0-or-later)** and its statically linked dav1d (BSD-2-Clause): licence texts and a written source offer are in
+- **ffprobe (LGPL-3.0-or-later)** and its statically linked dav1d (BSD-2-Clause) and glibc (LGPL-2.1-or-later): licence texts and a written source offer are in
   `/usr/share/doc/radarr/notices/` ([notices/ffprobe.md](notices/ffprobe.md)). `ffprobe` is a separate executable that you may replace.
+- `/usr/share/doc/radarr/SOURCE` in the image names the upstream commit and this repository.
 - ImageSharp is under the Six Labors Split License, which grants Apache-2.0 terms to anyone consuming it "for use in
   software licensed under an Open Source or Source Available license" (text of the licence in the package).
