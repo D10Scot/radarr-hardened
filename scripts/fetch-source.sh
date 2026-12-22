@@ -17,8 +17,19 @@ if [ "${head}" != "${commit}" ]; then
   exit 1
 fi
 since=$(( $(git show -s --format=%ct HEAD) - 86400 ))
-# git refuses a shallow fetch that selects no commits (the case when the pinned commit is newer than anything on the branch)
-if ! git fetch -q --no-tags --shallow-since="@${since}" origin "${branch}" 2>/dev/null; then
+# git refuses a shallow fetch that selects no commits (the case when the pinned commit is newer than anything on the
+# branch). Any other fetch failure looks the same from the exit code, so tell them apart by the branch tip's commit date.
+# git's own error is never hidden.
+if ! git fetch -q --no-tags --shallow-since="@${since}" origin "${branch}"; then
+  if ! git fetch -q --no-tags --depth 1 origin "${branch}"; then
+    echo "fetch-source: could not fetch upstream ${branch} (git's error is above): nothing is known about ${commit}" >&2
+    exit 1
+  fi
+  tip=$(git show -s --format=%ct FETCH_HEAD)
+  if [ "${tip}" -ge "${since}" ]; then
+    echo "fetch-source: the history fetch of upstream ${branch} failed (git's error is above) although it has recent commits" >&2
+    exit 1
+  fi
   echo "fetch-source: upstream ${branch} has no commits since ${tag}'s commit date, so ${commit} cannot be on ${branch}" >&2
   exit 1
 fi
