@@ -29,6 +29,10 @@ RUN yarn install --frozen-lockfile --ignore-scripts --network-timeout 120000 \
 FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:4a734644e31c0578132757a39745e93f9df036e2715db8e26dfa0382e6786e71 AS build
 ARG TARGETARCH
 ARG APP_VERSION
+ARG APP_COMMIT
+# NUGET_CERT_REVOCATION_MODE=offline: the build egress policy refuses the CRL/OCSP hosts and online checks only timed out
+# (docs/known-defects.md KD-011).
+ENV NUGET_CERT_REVOCATION_MODE=offline
 ENV DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_CLI_HOME=/tmp/dotnet NUGET_PACKAGES=/nuget
 WORKDIR /src
 COPY --from=src /src/ /src/
@@ -52,7 +56,10 @@ COPY --from=ui /src/_output/UI/ /out/app/radarr/bin/UI/
 # directory is named bin.
 RUN printf 'PackageVersion=%s\nPackageAuthor=[D10Scot](https://github.com/D10Scot/radarr-hardened)\nUpdateMethod=docker\nBranch=master\n' "${APP_VERSION#v}" > /out/app/radarr/package_info \
  && chmod -R go-w,a+rX /out/app \
- && mkdir -p /out/rootfs/config /out/rootfs/movies /out/rootfs/downloads
+ && mkdir -p /out/rootfs/config /out/rootfs/movies /out/rootfs/downloads \
+ && test "${#APP_COMMIT}" -eq 40 \
+ && printf 'Radarr %s, commit %s\nUpstream source: https://github.com/Radarr/Radarr/tree/%s\nBuild recipe and lockfiles: https://github.com/D10Scot/radarr-hardened\nffprobe source offer: /usr/share/doc/radarr/notices/ffprobe.md\n' \
+      "${APP_VERSION}" "${APP_COMMIT}" "${APP_COMMIT}" > /out/SOURCE
 
 FROM dhi.io/aspnetcore:10.0-debian13@sha256:e6e78047cc75887e73e2bf5f46be890244da32f93fff9c5f6bb2afe459f49fd0
 ARG APP_VERSION
@@ -64,6 +71,7 @@ LABEL org.opencontainers.image.source="https://github.com/D10Scot/radarr-hardene
       org.opencontainers.image.revision="${APP_COMMIT}"
 COPY --from=build /out/app/ /app/
 COPY --from=build --chown=99:100 /out/rootfs/ /
+COPY --from=build /out/SOURCE /usr/share/doc/radarr/SOURCE
 COPY --from=build /src/LICENSE /usr/share/doc/radarr/LICENSE
 COPY --from=build /out/notices/ /usr/share/doc/radarr/third-party/
 COPY --from=ui /out/notices/ /usr/share/doc/radarr/third-party-frontend/
