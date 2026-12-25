@@ -1,7 +1,7 @@
 # radarr-hardened
 
 - **Mode:** S (source build)
-- **SLSA claim:** Designed for L3, not observed: no image has been published and verified yet.
+- **SLSA claim:** Designed for L3, not observed: the published image's signature, provenance and SBOMs verify, but claiming L3 is the repository owner's decision, not yet made.
 - **Image:** `ghcr.io/d10scot/radarr`
 
 Hardened, rebuilt-from-source packaging of [Radarr/Radarr](https://github.com/Radarr/Radarr), built by the
@@ -9,6 +9,17 @@ central pipeline in [D10Scot/hardened-images](https://github.com/D10Scot/hardene
 Runs as `99:100` on a read-only root filesystem with all capabilities dropped, on a DHI ASP.NET Core runtime with
 no shell and no package manager. Radarr is built framework-dependent from the pinned upstream commit
 (upstream signs nothing, so the commit is the integrity root), with a committed NuGet lockfile and upstream's `yarn.lock`.
+
+## Status
+
+The first image was published from `main` at `20ac0a6` (build run [51797127411](https://github.com/D10Scot/radarr-hardened/actions/runs/51797127411), amd64 and arm64):
+
+`ghcr.io/d10scot/radarr@sha256:2f92169f974e4c328ee68b3b6a3219f377d8b6fcbb31b2873ab02a5f9c66d1e3`
+
+It was tagged `latest`, `7.1.2.11103` and `7.1.2.11103-20ac0a6`. On 2026-12-25 its signature, provenance and per-platform
+SPDX SBOMs verified, and it could be pulled anonymously. A later build moves the `latest` and version tags, so pin and
+verify by digest. The repository owner accepted Radarr v7.1.2.11103 on 2026-12-25 and waived the rest of its 7-day release
+age.
 
 ## Run
 
@@ -67,12 +78,12 @@ existing Radarr configuration expects them. Set `TZ` as usual. Verify before run
 
 ## How patches arrive
 
-**Automatic patching is not active yet.** The central Renovate run opens pull requests only for repositories whose
-default branch has been onboarded ([known defects](docs/known-defects.md) KD-003). Once it does, the shared preset opens pull requests for base
-digests, the upstream version and GitHub Actions. Base digest bumps automerge once the required checks are green.
-**An upstream version bump needs `scripts/gen-lock.sh` first** (upstream has no NuGet lockfile; KD-004). Minor, major
-and Action bumps wait for review. .NET runtime fixes arrive as DHI ASP.NET Core base digest bumps. Once an image is
-published from `main`, it is rebuilt and rescanned weekly.
+The central, self-hosted Renovate (shared preset `renovate/image.json`) is designed to open pull requests for base digests,
+the upstream version and GitHub Actions. It first ran on this repository on 2026-12-25; no update pull request from it has
+been observed yet ([known defects](docs/known-defects.md) KD-003). Base digest bumps are meant to automerge once the required
+checks are green. **An upstream version bump needs `scripts/gen-lock.sh` first** (upstream has no NuGet lockfile; KD-004).
+Minor, major and Action bumps wait for review. .NET runtime fixes arrive as DHI ASP.NET Core base digest bumps. The workflows
+schedule a rebuild (Mondays 03:00 UTC) and a rescan (Mondays 05:00 UTC) each week; neither has run on schedule yet.
 
 ## Differences from the upstream image
 
