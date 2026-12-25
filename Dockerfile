@@ -5,7 +5,7 @@ ARG APP_COMMIT=20851c9cdf742c91a2d2d44a025ff0bf5d86273b
 
 # Stage 1: fetch the pinned upstream source. Fails unless the tag still resolves to APP_COMMIT and the commit is on
 # upstream master (not develop-only). Upstream signs neither tags nor commits, so the pinned commit is the integrity root.
-FROM dhi.io/node:24-debian13-dev@sha256:b9990c7e1497a64a023bd19e879fe7b7756b6677e96519187d391c528223d6e6 AS src
+FROM dhi.io/node:24-debian13-dev@sha256:5285d5c18b1a049c5fcdc5c642abe7358c11f7c39318d724625ae761d5e8fd2f AS src
 ARG APP_VERSION
 ARG APP_COMMIT
 COPY scripts/fetch-source.sh /usr/local/bin/fetch-source.sh
@@ -13,7 +13,7 @@ RUN sh /usr/local/bin/fetch-source.sh https://github.com/Radarr/Radarr.git "${AP
 
 # Stage 2: the React UI. yarn v1 ships in the DHI node image; the install is frozen to upstream's yarn.lock (every entry
 # carries an integrity hash) and runs no dependency install scripts.
-FROM dhi.io/node:24-debian13-dev@sha256:b9990c7e1497a64a023bd19e879fe7b7756b6677e96519187d391c528223d6e6 AS ui
+FROM dhi.io/node:24-debian13-dev@sha256:5285d5c18b1a049c5fcdc5c642abe7358c11f7c39318d724625ae761d5e8fd2f AS ui
 WORKDIR /src
 COPY --from=src /src/ /src/
 COPY scripts/collect-notices.sh /usr/local/bin/collect-notices.sh
@@ -26,7 +26,7 @@ RUN yarn install --frozen-lockfile --ignore-scripts --network-timeout 120000 \
 # Stage 3: the .NET app, framework-dependent for the native arch (no self-contained runtime: .NET runtime patches then
 # arrive through the DHI aspnetcore base digest). Upstream has no NuGet lockfile, so locks/<rid>/ holds ours
 # (scripts/gen-lock.sh), restored with --locked-mode (each package's content hash is verified).
-FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:4a734644e31c0578132757a39745e93f9df036e2715db8e26dfa0382e6786e71 AS build
+FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:d0bb8b789f84188ea237571e2b4efe01823bf1919e9e87f4e36b965e301b8606 AS build
 ARG TARGETARCH
 ARG APP_VERSION
 ARG APP_COMMIT
@@ -61,7 +61,7 @@ RUN printf 'PackageVersion=%s\nPackageAuthor=[D10Scot](https://github.com/D10Sco
  && printf 'Radarr %s, commit %s\nUpstream source: https://github.com/Radarr/Radarr/tree/%s\nBuild recipe and lockfiles: https://github.com/D10Scot/radarr-hardened\nffprobe source offer: /usr/share/doc/radarr/notices/ffprobe.md\n' \
       "${APP_VERSION}" "${APP_COMMIT}" "${APP_COMMIT}" > /out/SOURCE
 
-FROM dhi.io/aspnetcore:10.0-debian13@sha256:e6e78047cc75887e73e2bf5f46be890244da32f93fff9c5f6bb2afe459f49fd0
+FROM dhi.io/aspnetcore:10.0-debian13@sha256:f013e6c84f7ce6bea09b09dd0fa4b56a2b9ecaa8b73ca04cebf1330a9be104fc
 ARG APP_VERSION
 ARG APP_COMMIT
 LABEL org.opencontainers.image.source="https://github.com/D10Scot/radarr-hardened" \
