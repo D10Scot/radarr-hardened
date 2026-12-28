@@ -5,7 +5,7 @@ ARG APP_COMMIT=20851c9cdf742c91a2d2d44a025ff0bf5d86273b
 
 # Stage 1: fetch the pinned upstream source. Fails unless the tag still resolves to APP_COMMIT and the commit is on
 # upstream master (not develop-only). Upstream signs neither tags nor commits, so the pinned commit is the integrity root.
-FROM dhi.io/node:24-debian13-dev@sha256:0706c1a0f58ac8c187878904b10df0f2df06b066a997e97759da7130c334212e AS src
+FROM dhi.io/node:24-debian13-dev@sha256:cf3822110770ad4c3b7b9d1895c95a65b7c00f0c4114159bdc03f4c0b4da937a AS src
 ARG APP_VERSION
 ARG APP_COMMIT
 COPY scripts/fetch-source.sh /usr/local/bin/fetch-source.sh
@@ -13,7 +13,7 @@ RUN sh /usr/local/bin/fetch-source.sh https://github.com/Radarr/Radarr.git "${AP
 
 # Stage 2: the React UI. yarn v1 ships in the DHI node image; the install is frozen to upstream's yarn.lock (every entry
 # carries an integrity hash) and runs no dependency install scripts.
-FROM dhi.io/node:24-debian13-dev@sha256:0706c1a0f58ac8c187878904b10df0f2df06b066a997e97759da7130c334212e AS ui
+FROM dhi.io/node:24-debian13-dev@sha256:cf3822110770ad4c3b7b9d1895c95a65b7c00f0c4114159bdc03f4c0b4da937a AS ui
 WORKDIR /src
 COPY --from=src /src/ /src/
 COPY scripts/collect-notices.sh /usr/local/bin/collect-notices.sh
