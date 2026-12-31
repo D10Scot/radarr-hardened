@@ -61,7 +61,7 @@ RUN printf 'PackageVersion=%s\nPackageAuthor=[D10Scot](https://github.com/D10Sco
  && printf 'Radarr %s, commit %s\nUpstream source: https://github.com/Radarr/Radarr/tree/%s\nBuild recipe and lockfiles: https://github.com/D10Scot/radarr-hardened\nffprobe source offer: /usr/share/doc/radarr/notices/ffprobe.md\n' \
       "${APP_VERSION}" "${APP_COMMIT}" "${APP_COMMIT}" > /out/SOURCE
 
-FROM dhi.io/aspnetcore:10.0-debian13@sha256:4bc778ba424ff3fca2d4ced3a08d6dc0a7b236f0ce836508606b1796cab3c838
+FROM dhi.io/aspnetcore:11.0-debian13@sha256:4454e3ad9c1a28a9786e60a9993e86ce372867bba535e2c6fc0a0bb43b9074ba
 ARG APP_VERSION
 ARG APP_COMMIT
 LABEL org.opencontainers.image.source="https://github.com/D10Scot/radarr-hardened" \
