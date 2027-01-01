@@ -26,7 +26,7 @@ RUN yarn install --frozen-lockfile --ignore-scripts --network-timeout 120000 \
 # Stage 3: the .NET app, framework-dependent for the native arch (no self-contained runtime: .NET runtime patches then
 # arrive through the DHI aspnetcore base digest). Upstream has no NuGet lockfile, so locks/<rid>/ holds ours
 # (scripts/gen-lock.sh), restored with --locked-mode (each package's content hash is verified).
-FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:b168789173fb5fdab4a1ac43a137c4b292a336c3eef56fc7830cf921f97745c9 AS build
+FROM dhi.io/dotnet:11.0.101-sdk-debian13@sha256:385fbef099137e035242f4b7733d937c481e69455f6618435faa9bf9d687b299 AS build
 ARG TARGETARCH
 ARG APP_VERSION
 ARG APP_COMMIT
